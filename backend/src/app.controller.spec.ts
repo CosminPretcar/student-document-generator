@@ -19,4 +19,13 @@ describe('AppController', () => {
       expect(appController.getHello()).toBe('Hello World!');
     });
   });
+
+  describe('health', () => {
+    it('should return an ok status', () => {
+      const result = appController.getHealth();
+
+      expect(result.status).toBe('ok');
+      expect(Number.isNaN(Date.parse(result.timestamp))).toBe(false);
+    });
+  });
 });

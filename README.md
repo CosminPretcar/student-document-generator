@@ -1,68 +1,152 @@
-\# Student Document Generator
+# Student Document Generator
 
+A full-stack application for generating, signing, previewing, downloading, and
+administratively managing student PDF documents.
 
+## Technologies
 
-A full-stack web application for generating,
+- Frontend: React, TypeScript, Vite, React Router
+- Backend: NestJS, TypeScript, TypeORM, PostgreSQL
+- Validation: class-validator and class-transformer
+- PDF generation: pdf-lib
+- Authentication: JWT and bcrypt
+- Testing: Vitest
 
-signing and managing student documents.
-
-
-
-\## Technologies
-
-
-
-\### Frontend
-
-\- React
-
-\- TypeScript
-
-\- Vite
-
-
-
-\### Backend
-
-\- NestJS
-
-\- TypeScript
-
-\- TypeORM
-
-
-
-\### Database
-
-\- PostgreSQL
-
-
-
-\## Features
-
-
-
-\- Student registration form
-
-\- PDF document generation
-
-\- Document signing
-
-\- Document preview and download
-
-\- Admin dashboard for managing signed documents
-
-
-
-\## Project Structure
-
-
+## Project Structure
 
 ```text
-
 TaskVoluntariat/
-
 ├── backend/
-
+│   ├── src/
+│   │   ├── auth/
+│   │   ├── common/
+│   │   ├── database/
+│   │   ├── documents/
+│   │   └── students/
+│   └── .env.example
 └── frontend/
+    ├── src/
+    │   ├── components/
+    │   ├── pages/
+    │   ├── services/
+    │   ├── hooks/
+    │   └── types/
+    └── .env.example
+```
+
+## Prerequisites
+
+- Node.js 24 or newer
+- npm
+- PostgreSQL 14 or newer
+
+## Installation
+
+```powershell
+cd backend
+npm install
+copy .env.example .env
+
+cd ../frontend
+npm install
+copy .env.example .env
+```
+
+## Environment Configuration
+
+Configure [backend/.env.example](backend/.env.example) in `backend/.env`.
+At minimum, set `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME`,
+`JWT_SECRET`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`.
+
+Configure [frontend/.env.example](frontend/.env.example) in `frontend/.env`.
+Set `VITE_API_URL` to the backend API, for example
+`http://localhost:3000/api`.
+
+Never commit `.env`, `.env.local`, credentials, or generated uploads.
+
+## PostgreSQL and Database Setup
+
+Create the database:
+
+```sql
+CREATE DATABASE student_documents;
+```
+
+TypeORM schema synchronization is disabled. Database schema changes must use
+TypeORM migrations in `backend/src/database/migrations`. During migration setup,
+generate and run migrations with the documented npm scripts rather than relying
+on `synchronize: true`.
+
+## Running the Application
+
+Start the backend:
+
+```powershell
+cd backend
+npm run start:dev
+```
+
+The API is available at `http://localhost:3000/api`.
+
+Start the frontend in another terminal:
+
+```powershell
+cd frontend
+npm run dev
+```
+
+Vite is available at `http://localhost:5173`.
+
+## Health Check
+
+- `GET /api/health`
+- Response:
+
+```json
+{
+  "status": "ok",
+  "timestamp": "2026-01-01T00:00:00.000Z"
+}
+```
+
+## API Endpoints
+
+Current and planned application endpoints:
+
+- `POST /api/documents`
+- `GET /api/documents/:id`
+- `GET /api/documents/:id/pdf`
+- `POST /api/documents/:id/signature`
+- `GET /api/admin/documents`
+- `GET /api/admin/documents/:id`
+- `GET /api/admin/documents/:id/download`
+- `POST /api/auth/login`
+
+All mutating HTTP errors use a consistent JSON response containing `statusCode`,
+`message`, `error`, `timestamp`, and `path`.
+
+## Administrator Setup
+
+Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `backend/.env`. The administrator
+account must be created through the application's secure seed mechanism when
+the authentication module is initialized; credentials must not be hardcoded.
+
+## Testing and Quality
+
+Backend:
+
+```powershell
+cd backend
+npm run build
+npm test
+npm run lint
+```
+
+Frontend:
+
+```powershell
+cd frontend
+npm run build
+npm run lint
+```
 
