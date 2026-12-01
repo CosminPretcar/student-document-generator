@@ -3,6 +3,10 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { StudentsModule } from './students/students.module.js';
+import { DocumentsModule } from './documents/documents.module.js';
+import { Student } from './students/entities/student.entity.js';
+import { Document } from './documents/entities/document.entity.js';
 
 @Module({
   imports: [
@@ -14,16 +18,19 @@ import { AppService } from './app.service.js';
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
         type: 'postgres',
-        host: config.get<string>('DB_HOST', 'localhost'),
-        port: config.get<number>('DB_PORT', 5432),
-        username: config.get<string>('DB_USERNAME', 'postgres'),
-        password: config.get<string>('DB_PASSWORD', ''),
-        database: config.get<string>('DB_NAME', 'student_documents'),
-        entities: [],
+        host: config.get<string>('DATABASE_HOST', 'localhost'),
+        port: config.get<number>('DATABASE_PORT', 5432),
+        username: config.get<string>('DATABASE_USERNAME', 'postgres'),
+        password: config.get<string>('DATABASE_PASSWORD', ''),
+        database: config.get<string>('DATABASE_NAME', 'student_document_generator'),
+        entities: [Student, Document],
         migrations: ['dist/database/migrations/*.js'],
+        migrationsTableName: 'migrations',
         synchronize: false,
       }),
     }),
+    StudentsModule,
+    DocumentsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
