@@ -125,6 +125,14 @@ Current and planned application endpoints:
 All mutating HTTP errors use a consistent JSON response containing `statusCode`,
 `message`, `error`, `timestamp`, and `path`.
 
+The document endpoints currently have no authentication or authorization.
+Do not expose them publicly until an appropriate access-control mechanism is
+implemented in Phase 6. File writes are compensated when an operation reports
+an error, but a process or host failure during a signing operation can still
+leave staging or backup files behind. A lightweight startup reconciliation
+should remove stale staging files and restore or quarantine backups before
+serving requests; this recovery is not currently automatic.
+
 ## Administrator Setup
 
 Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `backend/.env`. The administrator

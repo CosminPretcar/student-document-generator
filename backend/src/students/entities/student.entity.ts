@@ -5,6 +5,7 @@ import {
   OneToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
+import type { Document } from '../../documents/entities/document.entity.js';
 
 @Entity({ name: 'students' })
 export class Student {
@@ -27,5 +28,5 @@ export class Student {
   createdAt!: Date;
 
   @OneToMany('Document', 'student')
-  documents!: unknown[];
+  documents!: Document[];
 }

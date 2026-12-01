@@ -6,6 +6,7 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
+import type { Student } from '../../students/entities/student.entity.js';
 
 export enum DocumentStatus {
   DRAFT = 'DRAFT',
@@ -48,5 +49,5 @@ export class Document {
     onUpdate: 'CASCADE',
   })
   @JoinColumn({ name: 'studentId' })
-  student!: unknown;
+  student!: Student;
 }

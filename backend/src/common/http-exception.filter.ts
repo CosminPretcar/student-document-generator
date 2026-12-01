@@ -6,6 +6,7 @@ import {
   HttpStatus,
   Logger,
 } from '@nestjs/common';
+import { MulterError } from 'multer';
 
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
@@ -20,15 +21,28 @@ export class HttpExceptionFilter implements ExceptionFilter {
     }>();
     const request = context.getRequest<{ method: string; url: string }>();
 
-    const status =
-      exception instanceof HttpException
+    const uploadError =
+      exception instanceof MulterError
+        ? exception
+        : exception instanceof HttpException &&
+            exception.cause instanceof MulterError
+          ? exception.cause
+          : undefined;
+    const status = uploadError
+      ? uploadError.code === 'LIMIT_FILE_SIZE'
+        ? HttpStatus.PAYLOAD_TOO_LARGE
+        : HttpStatus.BAD_REQUEST
+      : exception instanceof HttpException
         ? exception.getStatus()
         : HttpStatus.INTERNAL_SERVER_ERROR;
 
     const exceptionResponse =
       exception instanceof HttpException ? exception.getResponse() : null;
-    const message =
-      typeof exceptionResponse === 'string'
+    const message = uploadError
+      ? uploadError.code === 'LIMIT_FILE_SIZE'
+        ? 'Uploaded file exceeds the 5 MB limit'
+        : 'Invalid signature upload'
+      : typeof exceptionResponse === 'string'
         ? exceptionResponse
         : typeof exceptionResponse === 'object' &&
             exceptionResponse !== null &&
