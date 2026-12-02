@@ -5,6 +5,7 @@ import { Feedback } from '../components/Feedback';
 import { ProgressSteps } from '../components/ProgressSteps';
 import { ApiError, apiRequest } from '../services/api';
 import type { DocumentCreationResponse, StudentFormData } from '../types/api';
+import { storeDocumentAccessToken } from '../utils/document-access-token';
 import {
   validateStudentForm,
   type StudentField,
@@ -62,7 +63,10 @@ export function StudentRegistrationPage() {
         method: 'POST',
         body: JSON.stringify(payload),
       });
-      if (!result?.id) throw new Error('The server did not return a document ID.');
+      if (!result?.id || !result.accessToken) {
+        throw new Error('The server did not return the document access details.');
+      }
+      storeDocumentAccessToken(result.id, result.accessToken);
       navigate(`/documents/${encodeURIComponent(result.id)}`);
     } catch (error) {
       setSubmitError(

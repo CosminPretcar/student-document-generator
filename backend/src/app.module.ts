@@ -8,6 +8,8 @@ import { DocumentsModule } from './documents/documents.module.js';
 import { Student } from './students/entities/student.entity.js';
 import { Document } from './documents/entities/document.entity.js';
 import { AdminModule } from './admin/admin.module.js';
+import { Admin } from './admin/entities/admin.entity.js';
+import { AuthModule } from './auth/auth.module.js';
 
 @Module({
   imports: [
@@ -24,7 +26,7 @@ import { AdminModule } from './admin/admin.module.js';
         username: config.get<string>('DATABASE_USERNAME', 'postgres'),
         password: config.get<string>('DATABASE_PASSWORD', ''),
         database: config.get<string>('DATABASE_NAME', 'student_document_generator'),
-        entities: [Student, Document],
+        entities: [Student, Document, Admin],
         migrations: ['dist/database/migrations/*.js'],
         migrationsTableName: 'migrations',
         synchronize: false,
@@ -32,6 +34,7 @@ import { AdminModule } from './admin/admin.module.js';
     }),
     StudentsModule,
     DocumentsModule,
+    AuthModule,
     AdminModule,
   ],
   controllers: [AppController],

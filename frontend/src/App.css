@@ -1121,6 +1121,27 @@
   text-decoration: none;
 }
 
+.admin-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.admin-authenticated-email {
+  max-width: 220px;
+  overflow: hidden;
+  color: #64728a;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-logout-button {
+  min-height: 34px;
+  padding: 0 11px;
+  font-size: 10px;
+}
+
 .admin-header__portal-link:hover,
 .admin-inline-link:hover,
 .admin-back-link:hover {
@@ -1617,6 +1638,77 @@
   margin: 0;
 }
 
+.admin-login-page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  background:
+    radial-gradient(ellipse at 12% 0%, rgb(40 87 164 / 8%), transparent 36%),
+    #f5f7fb;
+  padding: 28px 18px;
+}
+
+.admin-login-card {
+  width: min(440px, 100%);
+  border: 1px solid var(--color-border);
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: var(--shadow-card);
+  padding: 32px;
+}
+
+.admin-login-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 32px;
+  color: var(--color-navy);
+  font-size: 12px;
+  font-weight: 720;
+}
+
+.admin-login-brand .admin-brand__mark {
+  width: 35px;
+  height: 35px;
+}
+
+.admin-login-card h1 {
+  margin: 7px 0 7px;
+  color: var(--color-navy);
+  font-size: 25px;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+
+.admin-login-description {
+  margin: 0 0 22px;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.admin-login-form {
+  display: grid;
+  gap: 17px;
+  margin-top: 21px;
+}
+
+.admin-login-form .admin-filter-field input {
+  height: 43px;
+}
+
+.admin-login-submit {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 3px;
+}
+
+.admin-login-hint {
+  margin: 18px 0 0;
+  color: #8390a3;
+  font-size: 10px;
+  text-align: center;
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);
@@ -1850,6 +1942,20 @@
     font-size: 10px;
   }
 
+  .admin-header__actions {
+    gap: 7px;
+  }
+
+  .admin-authenticated-email {
+    display: none;
+  }
+
+  .admin-logout-button {
+    min-height: 31px;
+    padding: 0 8px;
+    font-size: 9px;
+  }
+
   .admin-content {
     padding: 24px 16px 38px;
   }
@@ -2003,6 +2109,10 @@
 
   .admin-detail-intro {
     align-items: flex-start;
+  }
+
+  .admin-login-card {
+    padding: 25px 20px;
   }
 
   .admin-detail-actions {

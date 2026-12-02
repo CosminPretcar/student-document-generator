@@ -5,6 +5,7 @@ import type {
   DocumentStatus,
   StudentInformation,
 } from '../types/api';
+import { getDocumentAccessToken } from '../utils/document-access-token';
 
 const API_URL =
   import.meta.env.VITE_API_URL?.replace(/\/$/, '') ??
@@ -49,7 +50,18 @@ async function createApiError(response: Response): Promise<ApiError> {
   );
 }
 
-function requestHeaders(options: RequestInit): Headers {
+function documentIdFromPath(path: string): string | undefined {
+  const route = path.split('?')[0];
+  const match = route.match(/^\/documents\/([^/]+)(?:\/(?:pdf|signature))?$/);
+  if (!match?.[1]) return undefined;
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return undefined;
+  }
+}
+
+function requestHeaders(path: string, options: RequestInit): Headers {
   const headers = new Headers(options.headers);
   const hasBody = options.body !== undefined && options.body !== null;
   const isFormData =
@@ -57,13 +69,25 @@ function requestHeaders(options: RequestInit): Headers {
   if (hasBody && !isFormData && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
+  const documentId = documentIdFromPath(path);
+  if (documentId) {
+    const token = getDocumentAccessToken(documentId);
+    if (!token) {
+      throw new ApiError(
+        'The access token for this document is missing. Return to the request that created it or start a new document request.',
+        401,
+      );
+    }
+    headers.set('X-Document-Access-Token', token);
+  }
   return headers;
 }
 
 async function request(path: string, options: RequestInit): Promise<Response> {
   const response = await fetch(`${API_URL}${path}`, {
+    credentials: 'include',
     ...options,
-    headers: requestHeaders(options),
+    headers: requestHeaders(path, options),
   });
   if (!response.ok) throw await createApiError(response);
   return response;

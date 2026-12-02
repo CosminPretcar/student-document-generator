@@ -34,6 +34,9 @@ export class Document {
   @Column({ type: 'varchar', length: 500, nullable: true })
   signaturePath!: string | null;
 
+  @Column({ type: 'varchar', length: 64, select: false })
+  accessTokenHash!: string;
+
   @Column({ type: 'timestamptz', default: () => 'CURRENT_TIMESTAMP' })
   generatedAt!: Date;
 

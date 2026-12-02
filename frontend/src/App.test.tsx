@@ -4,6 +4,20 @@ import { describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from './App';
 import App from './App';
 
+vi.mock('./services/api', () => ({
+  ApiError: class ApiError extends Error {
+    status: number;
+    constructor(message: string, status: number) {
+      super(message);
+      this.status = status;
+    }
+  },
+  apiRequest: vi.fn().mockResolvedValue({
+    admin: { id: 'admin-1', email: 'admin@example.com' },
+  }),
+  apiBlob: vi.fn(),
+}));
+
 vi.mock('./services/admin-api', () => ({
   getAdminDashboardStats: vi.fn().mockResolvedValue({
     totalStudents: 0,

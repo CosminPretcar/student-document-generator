@@ -22,6 +22,7 @@ vi.mock('../services/api', () => ({
 const apiRequestMock = vi.mocked(apiRequest);
 const createdDocument: DocumentCreationResponse = {
   id: 'doc-123',
+  accessToken: 'secure-document-token',
   status: 'DRAFT',
   generatedAt: '2025-01-01T10:00:00.000Z',
   student: {
@@ -53,6 +54,7 @@ async function completeStudentForm(user: ReturnType<typeof userEvent.setup>) {
 describe('StudentRegistrationPage', () => {
   beforeEach(() => {
     apiRequestMock.mockReset();
+    window.sessionStorage.clear();
   });
 
   it('validates required fields before making a request', async () => {
@@ -74,6 +76,9 @@ describe('StudentRegistrationPage', () => {
     await user.click(screen.getByRole('button', { name: /generate document/i }));
 
     expect(await screen.findByText('Document page loaded')).toBeInTheDocument();
+    expect(
+      window.sessionStorage.getItem('student-document-access:doc-123'),
+    ).toBe('secure-document-token');
     expect(apiRequestMock).toHaveBeenCalledWith(
       '/documents',
       expect.objectContaining({

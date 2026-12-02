@@ -24,6 +24,9 @@ function formatDate(value: string | null): string {
 }
 
 function errorMessage(error: unknown): string {
+  if (error instanceof ApiError && error.status === 401) {
+    return 'This document access token is missing or invalid. Start a new document request to receive a valid access token.';
+  }
   if (error instanceof ApiError) return error.message;
   return error instanceof Error
     ? error.message

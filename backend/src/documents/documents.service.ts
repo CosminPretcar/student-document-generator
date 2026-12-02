@@ -5,9 +5,11 @@ import {
   InternalServerErrorException,
   Logger,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { PDFDocument } from 'pdf-lib';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { DataSource } from 'typeorm';
 import { Document, DocumentStatus } from './entities/document.entity.js';
 import { Student } from '../students/entities/student.entity.js';
@@ -51,8 +53,14 @@ export class DocumentsService {
     private readonly files: DocumentFilesService,
   ) {}
 
-  async create(dto: CreateDocumentDto): Promise<DocumentSummary> {
+  async create(
+    dto: CreateDocumentDto,
+  ): Promise<DocumentSummary & { accessToken: string }> {
     let pdfPath: string | undefined;
+    const accessToken = randomBytes(32).toString('base64url');
+    const accessTokenHash = createHash('sha256')
+      .update(accessToken, 'utf8')
+      .digest('hex');
 
     try {
       const result = await this.dataSource.transaction(async (manager) => {
@@ -75,6 +83,7 @@ export class DocumentsService {
           status: DocumentStatus.DRAFT,
           pdfPath,
           signaturePath: null,
+          accessTokenHash,
           generatedAt,
           signedAt: null,
           studentId: student.id,
@@ -82,7 +91,7 @@ export class DocumentsService {
         });
         await documentRepository.save(document);
 
-        return this.toSummary(document, student);
+        return { ...this.toSummary(document, student), accessToken };
       });
 
       return result;
@@ -91,6 +100,31 @@ export class DocumentsService {
         await this.removeAfterFailure(pdfPath, error);
       }
       throw error;
+    }
+  }
+
+  async verifyAccessToken(id: string, accessToken?: string): Promise<void> {
+    if (!accessToken || accessToken.length > 128) {
+      throw new UnauthorizedException('Invalid or missing document access token');
+    }
+
+    const document = await this.dataSource.getRepository(Document).findOne({
+      where: { id },
+      select: { id: true, accessTokenHash: true },
+    });
+    if (!document) {
+      throw new UnauthorizedException('Invalid or missing document access token');
+    }
+
+    const providedHash = createHash('sha256')
+      .update(accessToken, 'utf8')
+      .digest();
+    const storedHash = Buffer.from(document.accessTokenHash, 'hex');
+    if (
+      storedHash.length !== providedHash.length ||
+      !timingSafeEqual(storedHash, providedHash)
+    ) {
+      throw new UnauthorizedException('Invalid or missing document access token');
     }
   }
 

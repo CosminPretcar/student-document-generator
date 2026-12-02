@@ -20,6 +20,7 @@ export type DocumentStatus = 'DRAFT' | 'SIGNED';
 
 export interface DocumentCreationResponse {
   id: string;
+  accessToken: string;
   status: DocumentStatus;
   generatedAt: string;
   student: CreatedStudentInformation;
@@ -33,7 +34,12 @@ export interface DocumentDetailResponse {
   student: StudentInformation;
 }
 
-export type SignatureUploadResponse = DocumentCreationResponse;
+export interface SignatureUploadResponse {
+  id: string;
+  status: DocumentStatus;
+  generatedAt: string;
+  student: CreatedStudentInformation;
+}
 
 export interface ApiErrorResponse {
   statusCode: number;

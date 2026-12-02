@@ -2,7 +2,9 @@ import {
   BadRequestException,
   ConflictException,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
+import { createHash } from 'node:crypto';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
@@ -311,6 +313,29 @@ describe('DocumentsService', () => {
     expect(text).toContain('Optional information');
     expect(text).toContain('Lorem ipsum');
     expect(text).toContain('Student signature');
+  });
+
+  it('returns a one-time random access token and stores only its SHA-256 hash', async () => {
+    const result = await createDraft();
+    const savedDocument = (await documentRepository.save.mock.results[0]
+      .value) as Document;
+
+    expect(result.accessToken).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(savedDocument.accessTokenHash).toBe(
+      createHash('sha256').update(result.accessToken).digest('hex'),
+    );
+    expect(savedDocument.accessTokenHash).not.toBe(result.accessToken);
+
+    documentRepository.findOne.mockResolvedValue(savedDocument);
+    await expect(
+      service.verifyAccessToken(result.id, result.accessToken),
+    ).resolves.toBeUndefined();
+    await expect(
+      service.verifyAccessToken(result.id, 'incorrect-token'),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(service.verifyAccessToken(result.id)).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
   });
 
   it('embeds Romanian student characters in the generated PDF font map', async () => {

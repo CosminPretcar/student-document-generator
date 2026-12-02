@@ -5,8 +5,38 @@ import {
   Document,
   DocumentStatus,
 } from '../documents/entities/document.entity.js';
+import { Admin } from '../admin/entities/admin.entity.js';
 
 describe('Phase 2 database metadata', () => {
+  it('defines the administrator and document access-token schema securely', () => {
+    const adminTable = getMetadataArgsStorage().tables.find(
+      (entry) => entry.target === Admin,
+    );
+    const adminColumns = getMetadataArgsStorage().columns.filter(
+      (entry) => entry.target === Admin,
+    );
+    const tokenHashColumn = getMetadataArgsStorage().columns.find(
+      (entry) =>
+        entry.target === Document && entry.propertyName === 'accessTokenHash',
+    );
+    const passwordHashColumn = adminColumns.find(
+      (entry) => entry.propertyName === 'passwordHash',
+    );
+
+    expect(adminTable?.name).toBe('admins');
+    expect(adminColumns.map((entry) => entry.propertyName)).toEqual(
+      expect.arrayContaining([
+        'id',
+        'email',
+        'passwordHash',
+        'createdAt',
+        'updatedAt',
+      ]),
+    );
+    expect(tokenHashColumn?.options.select).toBe(false);
+    expect(passwordHashColumn?.options.select).toBe(false);
+  });
+
   it('defines the student entity columns', () => {
     const table = getMetadataArgsStorage().tables.find(
       (entry) => entry.target === Student,

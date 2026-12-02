@@ -8,11 +8,12 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { AdminApiEnabledGuard } from './admin-api-enabled.guard.js';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { AdminService } from './admin.service.js';
 import { AdminDocumentsQueryDto } from './dto/admin-documents-query.dto.js';
 
 @Controller('admin')
-@UseGuards(AdminApiEnabledGuard)
+@UseGuards(AdminApiEnabledGuard, JwtAuthGuard)
 export class AdminController {
   constructor(private readonly admin: AdminService) {}
 

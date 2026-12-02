@@ -97,8 +97,10 @@ export function SignatureUploader({
       onUploaded();
     } catch (uploadError) {
       setError(
-        uploadError instanceof ApiError
-          ? uploadError.message
+        uploadError instanceof ApiError && uploadError.status === 401
+          ? 'This document access token is missing or invalid. Start a new document request to receive a valid access token.'
+          : uploadError instanceof ApiError
+            ? uploadError.message
           : 'We could not upload your signature. Please try again.',
       );
     } finally {

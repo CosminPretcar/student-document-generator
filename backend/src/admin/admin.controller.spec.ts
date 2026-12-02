@@ -4,6 +4,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HttpExceptionFilter } from '../common/http-exception.filter.js';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { AdminApiEnabledGuard } from './admin-api-enabled.guard.js';
 import { AdminController } from './admin.controller.js';
 import { AdminService } from './admin.service.js';
@@ -19,7 +20,7 @@ describe('AdminController security and query validation', () => {
   let app: INestApplication | undefined;
 
   async function createApp(enabled: boolean, nodeEnv = 'development') {
-    const moduleRef = await Test.createTestingModule({
+    const moduleBuilder = Test.createTestingModule({
       controllers: [AdminController],
       providers: [
         AdminApiEnabledGuard,
@@ -36,7 +37,11 @@ describe('AdminController security and query validation', () => {
           },
         },
       ],
-    }).compile();
+    });
+    const moduleRef = await moduleBuilder
+      .overrideGuard(JwtAuthGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
     app = moduleRef.createNestApplication();
     app.setGlobalPrefix('api');
     app.useGlobalPipes(
