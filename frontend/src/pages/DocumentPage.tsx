@@ -4,6 +4,7 @@ import { Button } from '../components/Button';
 import { Feedback } from '../components/Feedback';
 import { LoadingSpinner } from '../components/LoadingSpinner';
 import { ProgressSteps } from '../components/ProgressSteps';
+import { SignatureCanvas } from '../components/SignatureCanvas';
 import { SignatureUploader } from '../components/SignatureUploader';
 import { ApiError, apiBlob, apiRequest } from '../services/api';
 import type { DocumentDetailResponse } from '../types/api';
@@ -11,6 +12,8 @@ import type { DocumentDetailResponse } from '../types/api';
 type DocumentLoadState =
   | { key: string; kind: 'ready'; document: DocumentDetailResponse; pdfUrl: string }
   | { key: string; kind: 'error'; message: string };
+
+type SigningMethod = 'upload' | 'draw';
 
 function formatDate(value: string | null): string {
   if (!value) return '—';
@@ -38,6 +41,8 @@ export function DocumentPage() {
   const [refreshVersion, setRefreshVersion] = useState(0);
   const [loadState, setLoadState] = useState<DocumentLoadState | null>(null);
   const [signatureSuccess, setSignatureSuccess] = useState(false);
+  const [signingMethod, setSigningMethod] = useState<SigningMethod>('upload');
+  const [isSigning, setIsSigning] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [isDownloading, setIsDownloading] = useState(false);
   const downloadInProgress = useRef(false);
@@ -244,27 +249,90 @@ export function DocumentPage() {
             </dl>
           </section>
 
+          <div
+            className="signature-method-tabs"
+            role="tablist"
+            aria-label="Choose a signing method"
+          >
+            <button
+              id="signature-upload-tab"
+              type="button"
+              role="tab"
+              aria-selected={signingMethod === 'upload'}
+              aria-controls="signature-method-panel"
+              className="signature-method-tab"
+              disabled={isSigned || isSigning || signatureSuccess}
+              onClick={() => setSigningMethod('upload')}
+            >
+              Upload image
+            </button>
+            <button
+              id="signature-draw-tab"
+              type="button"
+              role="tab"
+              aria-selected={signingMethod === 'draw'}
+              aria-controls="signature-method-panel"
+              className="signature-method-tab"
+              disabled={isSigned || isSigning || signatureSuccess}
+              onClick={() => setSigningMethod('draw')}
+            >
+              Draw on screen
+            </button>
+          </div>
+
           {isSigned ? (
-            <section className="signed-card" aria-labelledby="signed-title">
-              <span className="signed-card__icon" aria-hidden="true">
-                ✓
-              </span>
-              <h2 id="signed-title">Document signed</h2>
-              <p>Your signed PDF is ready. You can download another copy any time.</p>
-              <Button
-                type="button"
-                className="signed-card__button"
-                onClick={() => void downloadPdf()}
-                disabled={isDownloading}
-              >
-                {isDownloading ? 'Preparing…' : 'Download signed PDF'}
-              </Button>
-            </section>
+            <div
+              id="signature-method-panel"
+              className="signature-method-tabpanel"
+              role="tabpanel"
+              aria-labelledby={
+                signingMethod === 'upload'
+                  ? 'signature-upload-tab'
+                  : 'signature-draw-tab'
+              }
+            >
+              <section className="signed-card" aria-labelledby="signed-title">
+                <span className="signed-card__icon" aria-hidden="true">
+                  ✓
+                </span>
+                <h2 id="signed-title">Document signed</h2>
+                <p>Your signed PDF is ready. You can download another copy any time.</p>
+                <Button
+                  type="button"
+                  className="signed-card__button"
+                  onClick={() => void downloadPdf()}
+                  disabled={isDownloading}
+                >
+                  {isDownloading ? 'Preparing…' : 'Download signed PDF'}
+                </Button>
+              </section>
+            </div>
+          ) : signingMethod === 'upload' ? (
+            <div
+              id="signature-method-panel"
+              className="signature-method-tabpanel"
+              role="tabpanel"
+              aria-labelledby="signature-upload-tab"
+            >
+              <SignatureUploader
+                documentId={document.id}
+                onUploaded={refreshAfterSignature}
+                onSubmittingChange={setIsSigning}
+              />
+            </div>
           ) : (
-            <SignatureUploader
-              documentId={document.id}
-              onUploaded={refreshAfterSignature}
-            />
+            <div
+              id="signature-method-panel"
+              className="signature-method-tabpanel"
+              role="tabpanel"
+              aria-labelledby="signature-draw-tab"
+            >
+              <SignatureCanvas
+                documentId={document.id}
+                onUploaded={refreshAfterSignature}
+                onSubmittingChange={setIsSigning}
+              />
+            </div>
           )}
         </aside>
       </div>

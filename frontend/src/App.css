@@ -723,6 +723,108 @@
   padding: 22px;
 }
 
+.signature-method-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: #f5f7fb;
+  padding: 4px;
+}
+
+.signature-method-tab {
+  min-height: 38px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 650;
+  padding: 6px 8px;
+}
+
+.signature-method-tab[aria-selected="true"] {
+  border-color: #e0e6ef;
+  background: #fff;
+  color: var(--color-navy);
+  box-shadow: 0 2px 6px rgb(22 42 76 / 6%);
+}
+
+.signature-method-tab:disabled {
+  color: #8490a2;
+  cursor: not-allowed;
+}
+
+.signature-method-tabpanel {
+  min-width: 0;
+}
+
+.canvas-signature-card {
+  min-width: 0;
+}
+
+.signature-canvas-frame {
+  overflow: hidden;
+  border: 1px solid #d6deea;
+  border-radius: 10px;
+  background: #fff;
+  line-height: 0;
+}
+
+.signature-canvas-pad {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2.5 / 1;
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+}
+
+.signature-canvas-hint {
+  margin: 8px 0 12px;
+  color: var(--color-muted);
+  font-size: 10px;
+}
+
+.signature-canvas-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.signature-canvas-preview {
+  overflow: hidden;
+  border: 1px solid #d6deea;
+  border-radius: 10px;
+  background-color: #fff;
+  background-image:
+    linear-gradient(45deg, #f1f3f6 25%, transparent 25%),
+    linear-gradient(-45deg, #f1f3f6 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #f1f3f6 75%),
+    linear-gradient(-45deg, transparent 75%, #f1f3f6 75%);
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  background-size: 16px 16px;
+}
+
+.signature-canvas-preview img {
+  display: block;
+  width: 100%;
+  max-height: 190px;
+  object-fit: contain;
+}
+
+.signature-confirmation {
+  margin: 0 0 12px;
+  color: var(--color-navy);
+  font-size: 11px;
+  font-weight: 620;
+}
+
 .signature-card .section-heading {
   margin-bottom: 16px;
 }
@@ -1533,6 +1635,11 @@
 
 .admin-detail-intro {
   align-items: flex-end;
+}
+
+.signature-canvas-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .admin-back-link {

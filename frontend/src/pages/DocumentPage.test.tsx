@@ -19,6 +19,18 @@ vi.mock('../services/api', () => ({
   apiRequest: vi.fn(),
 }));
 
+vi.mock('../components/SignatureCanvas', async () => {
+  const React = await import('react');
+  return {
+    SignatureCanvas: ({ onUploaded }: { onUploaded: () => void }) =>
+      React.createElement(
+        'button',
+        { type: 'button', onClick: onUploaded },
+        'Mock canvas signature success',
+      ),
+  };
+});
+
 const apiRequestMock = vi.mocked(apiRequest);
 const apiBlobMock = vi.mocked(apiBlob);
 
@@ -129,6 +141,31 @@ describe('DocumentPage', () => {
     expect(signatureCall?.[0]).toBe('/documents/doc-123/signature');
     expect(signatureCall?.[1]?.method).toBe('POST');
     expect(signatureCall?.[1]?.body).toBeInstanceOf(FormData);
+  });
+
+  it('switches to canvas signing and refreshes the signed document state', async () => {
+    let status: 'DRAFT' | 'SIGNED' = 'DRAFT';
+    apiRequestMock.mockImplementation(async (path) => {
+      return documentResponse(path.endsWith('/signature') ? 'SIGNED' : status) as never;
+    });
+    const user = userEvent.setup();
+    renderDocumentPage();
+    await screen.findByText('Review your document.');
+
+    await user.click(screen.getByRole('tab', { name: 'Draw on screen' }));
+    expect(screen.queryByLabelText('Choose signature image')).not.toBeInTheDocument();
+
+    status = 'SIGNED';
+    await user.click(screen.getByRole('button', { name: 'Mock canvas signature success' }));
+
+    expect(
+      await screen.findByText('Your signed document is ready to download.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Signature uploaded successfully. Your signed document is ready.'))
+      .toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Draw on screen' })).toBeDisabled();
+    expect(screen.getByRole('tab', { name: 'Upload image' })).toBeDisabled();
+    await waitFor(() => expect(apiBlobMock).toHaveBeenCalledTimes(2));
   });
 
   it('downloads the PDF using a document-specific filename', async () => {

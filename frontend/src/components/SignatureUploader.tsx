@@ -16,12 +16,14 @@ interface SignatureUploaderProps {
   documentId: string;
   disabled?: boolean;
   onUploaded: () => void;
+  onSubmittingChange?: (isSubmitting: boolean) => void;
 }
 
 export function SignatureUploader({
   documentId,
   disabled = false,
   onUploaded,
+  onSubmittingChange,
 }: SignatureUploaderProps) {
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -81,6 +83,7 @@ export function SignatureUploader({
 
     uploadInProgress.current = true;
     setIsUploading(true);
+    onSubmittingChange?.(true);
     setError(null);
     setSuccess(null);
     const formData = new FormData();
@@ -106,6 +109,7 @@ export function SignatureUploader({
     } finally {
       uploadInProgress.current = false;
       setIsUploading(false);
+      onSubmittingChange?.(false);
     }
   }
 
