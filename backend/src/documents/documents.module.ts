@@ -15,6 +15,6 @@ import { Document } from './entities/document.entity.js';
       useFactory: () => new DocumentFilesService(process.cwd()),
     },
   ],
-  exports: [TypeOrmModule],
+  exports: [TypeOrmModule, DocumentFilesService],
 })
 export class DocumentsModule {}

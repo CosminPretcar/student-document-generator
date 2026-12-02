@@ -55,8 +55,8 @@ copy .env.example .env
 ## Environment Configuration
 
 Configure [backend/.env.example](backend/.env.example) in `backend/.env`.
-At minimum, set `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME`,
-`JWT_SECRET`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`.
+At minimum, set `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USERNAME`,
+`DATABASE_PASSWORD`, and `DATABASE_NAME`.
 
 Configure [frontend/.env.example](frontend/.env.example) in `frontend/.env`.
 Set `VITE_API_URL` to the backend API, for example
@@ -117,27 +117,35 @@ Current and planned application endpoints:
 - `GET /api/documents/:id`
 - `GET /api/documents/:id/pdf`
 - `POST /api/documents/:id/signature`
-- `GET /api/admin/documents`
-- `GET /api/admin/documents/:id`
-- `GET /api/admin/documents/:id/download`
+- `GET /api/admin/dashboard/stats` (disabled by default)
+- `GET /api/admin/documents` (disabled by default)
+- `GET /api/admin/documents/:id` (disabled by default)
+- `GET /api/admin/documents/:id/download` (disabled by default)
+- `GET /api/admin/documents/:id/signature` (disabled by default)
 - `POST /api/auth/login`
 
 All mutating HTTP errors use a consistent JSON response containing `statusCode`,
 `message`, `error`, `timestamp`, and `path`.
 
-The document endpoints currently have no authentication or authorization.
-Do not expose them publicly until an appropriate access-control mechanism is
-implemented in Phase 6. File writes are compensated when an operation reports
-an error, but a process or host failure during a signing operation can still
-leave staging or backup files behind. A lightweight startup reconciliation
-should remove stale staging files and restore or quarantine backups before
-serving requests; this recovery is not currently automatic.
+The student document endpoints currently have no authentication or authorization.
+The admin API is disabled unless `ADMIN_API_ENABLED=true` and `NODE_ENV=development`.
+Enable it only for local development. Neither student nor admin endpoints may
+be exposed publicly until appropriate access control is implemented in Phase 6.
+File writes are compensated when an operation reports an error, but a process
+or host failure during a signing operation can still leave staging or backup
+files behind. A lightweight startup reconciliation should remove stale staging
+files and restore or quarantine backups before serving requests; this recovery
+is not currently automatic.
+
+To try the admin dashboard locally, set `NODE_ENV=development` and
+`ADMIN_API_ENABLED=true` in `backend/.env`, restart the backend, then open
+`http://localhost:5173/admin`. The dashboard has no authentication in this
+phase; do not enable or expose it in a shared or production environment.
 
 ## Administrator Setup
 
-Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `backend/.env`. The administrator
-account must be created through the application's secure seed mechanism when
-the authentication module is initialized; credentials must not be hardcoded.
+JWT authentication and administrator account setup are not implemented yet.
+The admin dashboard is intended only for local development in this phase.
 
 ## Testing and Quality
 
@@ -156,5 +164,6 @@ Frontend:
 cd frontend
 npm run build
 npm run lint
+npm run test
 ```
 

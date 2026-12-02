@@ -7,6 +7,7 @@ import { StudentsModule } from './students/students.module.js';
 import { DocumentsModule } from './documents/documents.module.js';
 import { Student } from './students/entities/student.entity.js';
 import { Document } from './documents/entities/document.entity.js';
+import { AdminModule } from './admin/admin.module.js';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { Document } from './documents/entities/document.entity.js';
     }),
     StudentsModule,
     DocumentsModule,
+    AdminModule,
   ],
   controllers: [AppController],
   providers: [AppService],
