@@ -68,12 +68,19 @@ TaskVoluntariat/
 │   ├── src/
 │   │   ├── auth/
 │   │   ├── admin/
-│   │   ├── auth/
 │   │   ├── common/
 │   │   ├── database/
 │   │   ├── documents/
 │   │   └── students/
 │   └── .env.example
+├── docs/
+│   └── screenshots/
+│       ├── admin-dashboard.png
+│       ├── admin-documents.png
+│       ├── document-preview.png
+│       ├── document-signed.png
+│       ├── signature-canvas.png
+│       └── student-form.png
 └── frontend/
     ├── src/
     │   ├── components/
