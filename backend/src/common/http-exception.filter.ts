@@ -20,6 +20,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
       };
     }>();
     const request = context.getRequest<{ method: string; url: string }>();
+    const requestPath = request.url.split('?')[0] || '/';
 
     const uploadError =
       exception instanceof MulterError
@@ -52,7 +53,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
     if (status >= HttpStatus.INTERNAL_SERVER_ERROR) {
       this.logger.error(
-        `${request.method} ${request.url}`,
+        `${request.method} ${requestPath}`,
         exception instanceof Error ? exception.stack : String(exception),
       );
     }
@@ -65,7 +66,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
           ? exception.name.replace('Exception', '')
           : 'Internal Server Error',
       timestamp: new Date().toISOString(),
-      path: request.url,
+      path: requestPath,
     });
   }
 }

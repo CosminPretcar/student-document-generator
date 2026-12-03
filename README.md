@@ -47,11 +47,19 @@ TaskVoluntariat/
 ```powershell
 cd backend
 npm install
-copy .env.example .env
+if (-not (Test-Path -LiteralPath .env)) {
+  Copy-Item .env.example .env
+} else {
+  Write-Output "Preserving existing backend .env"
+}
 
 cd ../frontend
 npm install
-copy .env.example .env
+if (-not (Test-Path -LiteralPath .env)) {
+  Copy-Item .env.example .env
+} else {
+  Write-Output "Preserving existing frontend .env"
+}
 ```
 
 ## Environment Configuration
@@ -81,7 +89,7 @@ Never commit `.env`, `.env.local`, credentials, or generated uploads.
 Create the database:
 
 ```sql
-CREATE DATABASE student_documents;
+CREATE DATABASE student_document_generator;
 ```
 
 TypeORM schema synchronization is disabled. Apply the checked-in migrations
