@@ -3,6 +3,54 @@
 A full-stack application for generating, signing, previewing, downloading, and
 administratively managing student PDF documents.
 
+## Screenshots
+
+### Student document workflow
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/student-form.png" alt="Student registration form with fields for name, email, course, and additional information" width="100%" />
+      <br />
+      <strong>Student Registration</strong><br />Enter student details to generate a document.
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/document-preview.png" alt="Preview of the generated student PDF before signing" width="100%" />
+      <br />
+      <strong>Document Preview</strong><br />Review the generated PDF and student information before signing.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/signature-canvas.png" alt="On-screen signature canvas with controls to clear or preview the signature" width="100%" />
+      <br />
+      <strong>Digital Signature</strong><br />Draw a signature directly in the browser.
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/document-signed.png" alt="Generated student document with the signature embedded in its signature area" width="100%" />
+      <br />
+      <strong>Signed Document</strong><br />The completed PDF displays the signature in the designated area.
+    </td>
+  </tr>
+</table>
+
+### Administration
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/admin-dashboard.png" alt="Administrator dashboard showing student and document totals and recently signed documents" width="100%" />
+      <br />
+      <strong>Admin Dashboard</strong><br />View high-level activity and recently signed documents.
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/admin-documents.png" alt="Admin document list with search, course and date filters, and signed document records" width="100%" />
+      <br />
+      <strong>Document Management</strong><br />Search and filter signed student document records.
+    </td>
+  </tr>
+</table>
+
 ## Technologies
 
 - Frontend: React, TypeScript, Vite, React Router
